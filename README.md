@@ -14,7 +14,10 @@
 - 📋 税务资质查询
 - 💸 融资信息分析
 - 🏷️ 产品标签识别
-
+- 🏢 企业工商照面、简介与标签查询
+- 🧩 企业股东结构（工商公示及最新公示）查询
+- 🏦 企业动产抵押与设备融资记录查询
+- ⚖️ 企业法律诉讼风险概况核查
 
 ## 环境要求
 
@@ -116,6 +119,25 @@ python server/mcp_server.py streamable-http
 
 
 ## 可用工具
+
+本服务共提供 **14 个工具**：
+
+| 序号 | 工具英文名 | 工具中文名 | 核心说明 |
+| ---: | --- | --- | --- |
+| 1 | `operation_insight_fuzzy_search` | 关键词查询企业 | 按企业名称、人名、品牌、产品、岗位等关键词模糊查询相关企业列表 |
+| 2 | `operation_insight_company_trends` | 企业动向 | 追踪企业扩产、签约、人事变更、产品发布与合作等公开经营动向 |
+| 3 | `operation_insight_brand_profile` | 企业品牌概况 | 提供企业品牌的基本信息，包括品牌发源地、创立年份、所属行业和主营产品，根据输入的企业名称、注册… |
+| 4 | `operation_insight_enterprise_rankings` | 企业榜单 | 查询和返回企业的上榜信息，通过输入企业名称、注册号、统一社会信用代码或企业ID等信息，能够获取… |
+| 5 | `operation_insight_business_scale` | 企业经营规模 | 企业标识信息（如企业名称、注册号等）获取企业的经营规模相关信息，包括根据算法识别评估的企业人员… |
+| 6 | `operation_insight_news_sentiment_stats` | 新闻舆情统计 | 统计企业正负面舆情占比、月度声量波动趋势及高频敏感议题标签 |
+| 7 | `operation_insight_similar_projects` | 相似项目信息 | 根据输入的企业识别信息（如企业名称、注册号、统一社会信用代码或企业id）和主体类型，查询与该企业相… |
+| 8 | `operation_insight_tax_qualifications` | 税务资质 | 查询企业的税务资质信息，通过输入企业名称、注册号、统一社会信用代码或企业id来获取企业的税务资… |
+| 9 | `operation_insight_financing_info` | 融资信息 | 查询企业历史融资轮次、融资金额、融资时间及参投机构清单 |
+| 10 | `operation_insight_product_tags` | 企业产品标签 | 根据输入的企业基本信息（如企业名称、注册号、统一社会信用代码或企业ID）以及主体类型枚举，返回该企… |
+| 11 | `operation_insight_enterprise_base_info` | 工商照面 | 获取企业工商登记信息、企业简介与业务标签，识别主营业务方向 |
+| 12 | `operation_insight_enterprise_holder_info` | 股东信息（工商公示及最新公示） | 获取企业工商公示与最新公示股东名单、持股比例及认缴出资情况 |
+| 13 | `operation_insight_chattel_mortgage` | 动产抵押 | 查询企业机器设备、存货等动产抵押登记状态、担保金额与抵押权人 |
+| 14 | `operation_insight_litigation_risk_profile` | 法律诉讼风险概况 | 汇总法院公告、立案、开庭、裁判文书、被执行人、失信与限高等诉讼风险记录 |
 
 ### 1. operation_insight_fuzzy_search
 **功能**: 企业关键词模糊查询
@@ -284,6 +306,57 @@ python server/mcp_server.py streamable-http
 
 **返回值**:
 - `tagNames`: 产品标签
+
+### 11. operation_insight_enterprise_base_info
+**功能**: 工商照面
+
+输入企业全称查询工商登记照面信息、企业简介和业务标签，用于核验企业基础注册属性及识别主营业务方向。
+
+**参数**:
+- `keyword` (必需): 企业全称
+
+**返回值**:
+- `base_info`: 企业工商登记基础信息（统一社会信用代码、法定代表人、注册资本、成立日期、所属行业、经营范围与登记状态等）
+- `desc`: 企业简介
+- `tag`: 企业业务标签列表
+
+### 12. operation_insight_enterprise_holder_info
+**功能**: 股东信息（工商公示及最新公示）
+
+查询企业股东信息（含工商公示股东与最新公示股东），返回股东名称、股东类型、持股比例、认缴出资额与出资日期，用于核验资本背景与股东实力。
+
+**参数**:
+- `keyword` (必需): 企业全称
+
+**返回值**:
+- 工商公示股东列表与最新公示股东列表（含股东名称、股东类型、持股比例、认缴出资额及认缴时间等）
+
+### 13. operation_insight_chattel_mortgage
+**功能**: 动产抵押
+
+查询企业动产抵押登记信息，返回登记编号、登记状态、被担保债权数额、债务履行期限、抵押物概况及抵押权人信息，用于识别设备抵押与资金链压力。
+
+**参数**:
+- `matchKeyword` (必需): 匹配关键词 - 企业名称/注册号/统一社会信用代码/企业id，如果没有企业全称则先调取fuzzy_search接口获取企业全称。
+- `keywordType` (可选): 主体类型 - 主体类型枚举（name：企业名称，nameId：企业id，regNumber：注册号，socialCreditCode：统一社会信用代码)
+
+**返回值**:
+- `total`: 动产抵押记录总数
+- `resultList`: 动产抵押明细（含登记编号、状态、被担保债权数额、登记日期、抵押权人与抵押物概况等）
+
+### 14. operation_insight_litigation_risk_profile
+**功能**: 法律诉讼风险概况
+
+查询企业法律诉讼风险概况，汇总法院公告、立案公告、开庭公告、裁判文书、被执行人、失信被执行人及限制高消费等统计与明细。
+
+**参数**:
+- `matchKeyword` (必需): 匹配关键词 - 企业名称/注册号/统一社会信用代码/企业id，如果没有企业全称则先调取fuzzy_search接口获取企业全称。
+- `keywordType` (可选): 主体类型 - 主体类型枚举（name：企业名称，nameId：企业id，regNumber：注册号，socialCreditCode：统一社会信用代码）
+
+**返回值**:
+- `courtAnnouncementCount` / `filingCount` / `courtHearingCount`: 法院公告、立案与开庭统计
+- `judgmentCount` / `executedCount` / `dishonestCount` / `highConsumptionCount`: 裁判文书、被执行、失信与限高统计
+- 各类司法涉诉记录列表与风险概况明细
 
 ## 使用场景
 
